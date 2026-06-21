@@ -1,8 +1,8 @@
 <?php
-$host = 'localhost';
-$dbname = 'halowa_matcher';
-$user = 'root';
-$password = '';
+$host = 'mysql3116.db.sakura.ne.jp';
+$dbname = 'ikeda-dev_halowa_matcher';
+$user = 'ikeda-dev_halowa_matcher';
+$password = 'p76vX_d6gnY-aj9';
 
 try {
     $pdo = new PDO(
