@@ -294,6 +294,23 @@ if (!$hasCondition) {
                     </ul>
                   </div>
                 </div>
+<form action="message_create.php" method="post" style="margin-top: 16px;">
+  <input type="hidden" name="job_id" value="<?= h($job['id']) ?>">
+  <input type="hidden" name="score" value="<?= h($match['score']) ?>">
+  <input type="hidden" name="reasons" value="<?= h(implode("\n", $match['reasons'])) ?>">
+  <input type="hidden" name="concerns" value="<?= h(implode("\n", $match['concerns'])) ?>">
+
+  <input type="hidden" name="seeker_name" value="<?= h($seeker['name']) ?>">
+  <input type="hidden" name="desired_job" value="<?= h($seeker['desired_job']) ?>">
+  <input type="hidden" name="desired_location" value="<?= h($seeker['desired_location']) ?>">
+  <input type="hidden" name="employment_type" value="<?= h($seeker['employment_type']) ?>">
+  <input type="hidden" name="min_salary" value="<?= h($seeker['min_salary']) ?>">
+  <input type="hidden" name="skills" value="<?= h($seeker['skills']) ?>">
+  <input type="hidden" name="holidays" value="<?= h($seeker['holidays']) ?>">
+  <input type="hidden" name="memo" value="<?= h($seeker['memo']) ?>">
+
+  <button type="submit" class="button secondary">この求人で文面生成</button>
+</form>
               </div>
             </article>
           <?php endforeach; ?>
