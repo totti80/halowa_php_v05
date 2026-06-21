@@ -1,0 +1,113 @@
+<?php
+date_default_timezone_set('Asia/Tokyo');
+require_once 'db.php';
+
+function h($value) {
+    return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+}
+
+$countStmt = $pdo->query('SELECT COUNT(*) AS total FROM jobs');
+$totalCount = $countStmt->fetch()['total'];
+?>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>求職者条件入力 | ハロワマッチャー PHP版</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="container">
+      <p class="eyebrow">MATCHING FORM</p>
+      <h1>求職者条件入力 <span>PHP版</span></h1>
+      <p>MySQLに保存された求人から、求職者に合う求人を探します。</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="results-header">
+        <div>
+          <h2>希望条件を入力</h2>
+          <p>現在、求人データは <?= h($totalCount) ?> 件登録されています。</p>
+        </div>
+        <span class="count-badge"><?= h($totalCount) ?>件</span>
+      </div>
+
+      <?php if ((int)$totalCount === 0): ?>
+        <div class="empty-state">
+          まだ求人データがありません。先にCSVを取り込んでください。
+        </div>
+
+        <p style="margin-top: 24px;">
+          <a class="button primary" href="csv_upload.php">求人CSVを取り込む</a>
+          <a class="button secondary" href="index.php">トップへ戻る</a>
+        </p>
+      <?php else: ?>
+        <form action="match_result.php" method="post">
+          <div class="form-grid">
+            <label>
+              求職者名
+              <input type="text" name="seeker_name" placeholder="例：山田 太郎">
+            </label>
+
+            <label>
+              希望職種キーワード
+              <input type="text" name="desired_job" placeholder="例：設計">
+            </label>
+
+            <label>
+              希望勤務地キーワード
+              <input type="text" name="desired_location" placeholder="例：加古川市">
+            </label>
+
+            <label>
+              希望雇用形態
+              <select name="employment_type">
+                <option value="">指定なし</option>
+                <option value="正社員">正社員</option>
+                <option value="契約社員">契約社員</option>
+                <option value="パート">パート</option>
+                <option value="アルバイト">アルバイト</option>
+                <option value="派遣">派遣</option>
+              </select>
+            </label>
+
+            <label>
+              希望最低月給
+              <input type="number" name="min_salary" min="0" step="1000" placeholder="例：250000">
+            </label>
+
+            <label>
+              希望休日
+              <input type="text" name="holidays" placeholder="例：土日祝">
+            </label>
+
+            <label class="full-width">
+              スキルキーワード
+              <input type="text" name="skills" placeholder="例：AutoCAD, Excel, 図面作成">
+              <small>複数ある場合はカンマ区切りで入力</small>
+            </label>
+
+            <label class="full-width">
+              メモ
+              <textarea name="memo" rows="3" placeholder="本人の希望や補足情報"></textarea>
+            </label>
+          </div>
+
+          <div class="action-row">
+            <button type="submit" class="button primary">マッチング開始</button>
+            <a class="button secondary" href="index.php">トップへ戻る</a>
+          </div>
+        </form>
+      <?php endif; ?>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">ハロワマッチャー PHP版 — 学習用マッチング支援アプリ</div>
+  </footer>
+</body>
+</html>
