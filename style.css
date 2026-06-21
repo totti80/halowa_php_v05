@@ -378,3 +378,14 @@ small {
     grid-template-columns: 1fr;
   }
 }
+
+.save-row {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+
+.save-row label {
+  min-width: 230px;
+}

@@ -32,6 +32,7 @@ $dbMessage = 'MySQLにも接続できています。';
   <a class="button primary" href="csv_upload.php">求人CSVを取り込む</a>
   <a class="button secondary" href="jobs_index.php">求人一覧を見る</a>
   <a class="button secondary" href="match_form.php">マッチングする</a>
+  <a class="button secondary" href="saved_matches.php">保存済み案件を見る</a>
 </p>
     </section>
   </main>

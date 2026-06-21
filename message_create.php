@@ -131,6 +131,40 @@ $companyMessage = "{$job['company_name']} ご担当者様
         </div>
       </div>
 
+      <form action="match_save.php" method="post" style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line);">
+  <input type="hidden" name="job_id" value="<?= h($job['id']) ?>">
+  <input type="hidden" name="score" value="<?= h($score) ?>">
+  <input type="hidden" name="reasons" value="<?= h($reasons) ?>">
+  <input type="hidden" name="concerns" value="<?= h($concerns) ?>">
+
+  <input type="hidden" name="seeker_name" value="<?= h($seeker['name']) ?>">
+  <input type="hidden" name="desired_job" value="<?= h($seeker['desired_job']) ?>">
+  <input type="hidden" name="desired_location" value="<?= h($seeker['desired_location']) ?>">
+  <input type="hidden" name="employment_type" value="<?= h($seeker['employment_type']) ?>">
+  <input type="hidden" name="min_salary" value="<?= h($seeker['min_salary']) ?>">
+  <input type="hidden" name="skills" value="<?= h($seeker['skills']) ?>">
+  <input type="hidden" name="holidays" value="<?= h($seeker['holidays']) ?>">
+  <input type="hidden" name="memo" value="<?= h($seeker['memo']) ?>">
+
+  <input type="hidden" name="scout_message" value="<?= h($scoutMessage) ?>">
+  <input type="hidden" name="company_message" value="<?= h($companyMessage) ?>">
+
+  <div class="save-row">
+    <label>
+      ステータス
+      <select name="status">
+        <option value="未提案">未提案</option>
+        <option value="求職者へ提案済">求職者へ提案済</option>
+        <option value="求職者興味あり">求職者興味あり</option>
+        <option value="企業へ匿名提案済">企業へ匿名提案済</option>
+        <option value="三者面談調整中">三者面談調整中</option>
+      </select>
+    </label>
+
+    <button type="submit" class="button primary">このマッチを保存</button>
+  </div>
+</form>
+
       <p style="margin-top: 24px;">
         <a class="button primary" href="match_form.php">別条件でマッチング</a>
         <a class="button secondary" href="jobs_index.php">求人一覧を見る</a>
