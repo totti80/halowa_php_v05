@@ -169,6 +169,30 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+$selectedSkills = $_POST['skill_options'] ?? [];
+if (!is_array($selectedSkills)) {
+    $selectedSkills = [];
+}
+
+$freeSkills = preg_split('/[,、\r\n]+/u', (string)($_POST['skills'] ?? '')) ?: [];
+$combinedSkills = [];
+$seenSkills = [];
+
+foreach (array_merge($selectedSkills, $freeSkills) as $skill) {
+    if (!is_scalar($skill)) {
+        continue;
+    }
+
+    $skill = trim((string)$skill);
+    $normalizedSkill = normalizeText($skill);
+    if ($skill === '' || isset($seenSkills[$normalizedSkill])) {
+        continue;
+    }
+
+    $seenSkills[$normalizedSkill] = true;
+    $combinedSkills[] = $skill;
+}
+
 $seeker = [
     'name' => trim($_POST['seeker_name'] ?? ''),
     'desired_job_category' => trim($_POST['desired_job_category'] ?? ''),
@@ -176,7 +200,7 @@ $seeker = [
     'desired_location' => trim($_POST['desired_location'] ?? ''),
     'employment_type' => trim($_POST['employment_type'] ?? ''),
     'min_salary' => trim($_POST['min_salary'] ?? ''),
-    'skills' => trim($_POST['skills'] ?? ''),
+    'skills' => implode(', ', $combinedSkills),
     'holidays' => trim($_POST['holidays'] ?? ''),
     'memo' => trim($_POST['memo'] ?? ''),
 ];

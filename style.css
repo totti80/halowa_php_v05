@@ -219,6 +219,52 @@ label {
   grid-column: 1 / -1;
 }
 
+.skill-fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.skill-fieldset legend {
+  padding: 0;
+  color: #31485c;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.skill-check-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.check-item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f8fafb;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.check-item:hover {
+  border-color: #9bb8d1;
+  background: var(--blue-light);
+}
+
+.check-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  margin: 0;
+  flex: 0 0 auto;
+  accent-color: var(--blue);
+}
+
 input:not([type="file"]),
 select,
 textarea {
@@ -382,6 +428,10 @@ input[type="range"] {
   }
 
   .weight-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .skill-check-grid {
     grid-template-columns: 1fr;
   }
 

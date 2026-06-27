@@ -102,9 +102,34 @@ $totalCount = $countStmt->fetch()['total'];
               <input type="text" name="holidays" placeholder="例：土日祝">
             </label>
 
+            <fieldset class="full-width skill-fieldset">
+              <legend>よく使うスキル</legend>
+              <div class="skill-check-grid">
+                <label class="check-item"><input type="checkbox" name="skill_options[]" value="AutoCAD">AutoCAD</label>
+                <label class="check-item"><input type="checkbox" name="skill_options[]" value="SolidWorks">SolidWorks</label>
+                <label class="check-item"><input type="checkbox" name="skill_options[]" value="Inventor">Inventor</label>
+                <label class="check-item"><input type="checkbox" name="skill_options[]" value="CATIA">CATIA</label>
+                <label class="check-item"><input type="checkbox" name="skill_options[]" value="Jw_cad">Jw_cad</label>
+                <label class="check-item"><input type="checkbox" name="skill_options[]" value="T-fas">T-fas</label>
+                <label class="check-item"><input type="checkbox" name="skill_options[]" value="Excel">Excel</label>
+                <label class="check-item"><input type="checkbox" name="skill_options[]" value="Word">Word</label>
+                <label class="check-item"><input type="checkbox" name="skill_options[]" value="PowerPoint">PowerPoint</label>
+                <label class="check-item"><input type="checkbox" name="skill_options[]" value="図面作成">図面作成</label>
+                <label class="check-item"><input type="checkbox" name="skill_options[]" value="機械設計">機械設計</label>
+                <label class="check-item"><input type="checkbox" name="skill_options[]" value="電気設計">電気設計</label>
+                <label class="check-item"><input type="checkbox" name="skill_options[]" value="配管設計">配管設計</label>
+                <label class="check-item"><input type="checkbox" name="skill_options[]" value="プラント設計">プラント設計</label>
+                <label class="check-item"><input type="checkbox" name="skill_options[]" value="施工管理">施工管理</label>
+                <label class="check-item"><input type="checkbox" name="skill_options[]" value="積算">積算</label>
+                <label class="check-item"><input type="checkbox" name="skill_options[]" value="品質管理">品質管理</label>
+                <label class="check-item"><input type="checkbox" name="skill_options[]" value="普通自動車免許">普通自動車免許</label>
+                <label class="check-item"><input type="checkbox" name="skill_options[]" value="未経験可">未経験可</label>
+              </div>
+            </fieldset>
+
             <label class="full-width">
-              スキルキーワード
-              <input type="text" name="skills" placeholder="例：AutoCAD, Excel, 図面作成">
+              その他スキル・補足キーワード
+              <input type="text" name="skills" placeholder="例：iCAD, Rebro, ラダー図, 現場調整, 客先打合せ">
               <small>複数ある場合はカンマ区切りで入力</small>
             </label>
 
