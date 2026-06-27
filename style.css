@@ -131,6 +131,21 @@ input[type="file"] {
   background: var(--blue-light);
 }
 
+.button.danger {
+  color: #fff;
+  background: var(--red);
+}
+
+.button.danger:hover {
+  opacity: 0.9;
+}
+
+.delete-all-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 18px;
+}
+
 .results-header {
   display: flex;
   justify-content: space-between;

@@ -30,6 +30,13 @@ $matches = $stmt->fetchAll();
 
 $countStmt = $pdo->query('SELECT COUNT(*) AS total FROM matches');
 $totalCount = $countStmt->fetch()['total'];
+
+$deleteMessage = '';
+if (($_GET['deleted'] ?? '') === 'one') {
+    $deleteMessage = '保存済み案件を1件削除しました。';
+} elseif (($_GET['deleted'] ?? '') === 'all') {
+    $deleteMessage = '保存済み案件をすべて削除しました。';
+}
 ?>
 <!DOCTYPE html>
 <html lang="ja">
@@ -37,7 +44,7 @@ $totalCount = $countStmt->fetch()['total'];
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>保存済み案件 | ハロワマッチャー PHP版</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=<?= h(filemtime(__DIR__ . '/style.css')) ?>">
 </head>
 <body>
   <header class="app-header">
@@ -58,6 +65,19 @@ $totalCount = $countStmt->fetch()['total'];
         <span class="count-badge"><?= h($totalCount) ?>件</span>
       </div>
 
+      <?php if ($deleteMessage !== ''): ?>
+        <p class="message"><?= h($deleteMessage) ?></p>
+      <?php endif; ?>
+
+      <?php if ((int)$totalCount > 0): ?>
+        <div class="delete-all-row">
+          <form action="match_delete.php" method="post" onsubmit="return confirm('保存済み案件をすべて削除します。元に戻せません。よろしいですか？');">
+            <input type="hidden" name="action" value="delete_all">
+            <button type="submit" class="button danger">保存済み案件を全件削除</button>
+          </form>
+        </div>
+      <?php endif; ?>
+
       <?php if (count($matches) === 0): ?>
         <div class="empty-state">
           保存済み案件はまだありません。
@@ -77,6 +97,7 @@ $totalCount = $countStmt->fetch()['total'];
                 <th>マッチ度</th>
                 <th>ステータス</th>
                 <th>保存日時</th>
+                <th>操作</th>
               </tr>
             </thead>
             <tbody>
@@ -92,6 +113,13 @@ $totalCount = $countStmt->fetch()['total'];
                   <td><?= h($match['score']) ?>点</td>
                   <td><?= h($match['status']) ?></td>
                   <td><?= h($match['created_at']) ?></td>
+                  <td>
+                    <form action="match_delete.php" method="post" onsubmit="return confirm('この保存済み案件を削除します。よろしいですか？');">
+                      <input type="hidden" name="action" value="delete_one">
+                      <input type="hidden" name="match_id" value="<?= h($match['id']) ?>">
+                      <button type="submit" class="button danger">削除</button>
+                    </form>
+                  </td>
                 </tr>
               <?php endforeach; ?>
             </tbody>
