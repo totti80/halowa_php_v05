@@ -71,9 +71,32 @@ $totalCount = $countStmt->fetch()['total'];
             </label>
 
             <label>
-              希望勤務地キーワード
-              <input type="text" name="desired_location" placeholder="例：加古川市">
+              希望都道府県
+              <select id="desiredPrefecture" name="desired_prefecture">
+                <option value="">指定なし</option>
+                <option value="滋賀県">滋賀県</option>
+                <option value="京都府">京都府</option>
+                <option value="大阪府">大阪府</option>
+                <option value="兵庫県">兵庫県</option>
+                <option value="奈良県">奈良県</option>
+                <option value="和歌山県">和歌山県</option>
+                <option value="三重県">三重県</option>
+              </select>
             </label>
+
+            <label>
+              希望市区町村
+              <select id="desiredCity" name="desired_city" disabled>
+                <option value="">都道府県を選択してください</option>
+              </select>
+            </label>
+
+            <label>
+              勤務地補足キーワード
+              <input type="text" id="locationNote" name="location_note" placeholder="例：転勤なし、駅近、車通勤可、播磨地域">
+            </label>
+
+            <input type="hidden" id="desiredLocation" name="desired_location" value="">
 
             <label>
               詳細職種キーワード
@@ -172,6 +195,56 @@ $totalCount = $countStmt->fetch()['total'];
     <div class="container">ハロワマッチャー PHP版 — 学習用マッチング支援アプリ</div>
   </footer>
   <script>
+    var locationCities = {
+      '滋賀県': ['大津市', '彦根市', '長浜市', '近江八幡市', '草津市', '守山市', '栗東市', '甲賀市', '野洲市', '湖南市', '高島市', '東近江市', '米原市'],
+      '京都府': ['京都市', '福知山市', '舞鶴市', '綾部市', '宇治市', '宮津市', '亀岡市', '城陽市', '向日市', '長岡京市', '八幡市', '京田辺市', '京丹後市', '南丹市', '木津川市'],
+      '大阪府': ['大阪市', '堺市', '岸和田市', '豊中市', '池田市', '吹田市', '泉大津市', '高槻市', '貝塚市', '守口市', '枚方市', '茨木市', '八尾市', '泉佐野市', '富田林市', '寝屋川市', '河内長野市', '松原市', '大東市', '和泉市', '箕面市', '柏原市', '羽曳野市', '門真市', '摂津市', '高石市', '藤井寺市', '東大阪市', '泉南市', '四條畷市', '交野市', '大阪狭山市', '阪南市'],
+      '兵庫県': ['神戸市', '姫路市', '尼崎市', '明石市', '西宮市', '洲本市', '芦屋市', '伊丹市', '相生市', '豊岡市', '加古川市', '赤穂市', '西脇市', '宝塚市', '三木市', '高砂市', '川西市', '小野市', '三田市', '加西市', '丹波篠山市', '養父市', '丹波市', '南あわじ市', '朝来市', '淡路市', '宍粟市', '加東市', 'たつの市'],
+      '奈良県': ['奈良市', '大和高田市', '大和郡山市', '天理市', '橿原市', '桜井市', '五條市', '御所市', '生駒市', '香芝市', '葛城市', '宇陀市'],
+      '和歌山県': ['和歌山市', '海南市', '橋本市', '有田市', '御坊市', '田辺市', '新宮市', '紀の川市', '岩出市'],
+      '三重県': ['津市', '四日市市', '伊勢市', '松阪市', '桑名市', '鈴鹿市', '名張市', '尾鷲市', '亀山市', '鳥羽市', '熊野市', 'いなべ市', '志摩市', '伊賀市']
+    };
+
+    var prefectureSelect = document.getElementById('desiredPrefecture');
+    var citySelect = document.getElementById('desiredCity');
+    var locationNote = document.getElementById('locationNote');
+    var desiredLocation = document.getElementById('desiredLocation');
+    var matchingForm = document.querySelector('form[action="match_result.php"]');
+
+    function updateDesiredLocation() {
+      desiredLocation.value = [prefectureSelect.value, citySelect.value, locationNote.value.trim()]
+        .filter(function (value) { return value !== ''; })
+        .join(' ');
+    }
+
+    function updateCityOptions() {
+      var prefecture = prefectureSelect.value;
+      citySelect.innerHTML = '';
+
+      var initialOption = document.createElement('option');
+      initialOption.value = '';
+      initialOption.textContent = prefecture === '' ? '都道府県を選択してください' : '指定なし';
+      citySelect.appendChild(initialOption);
+      citySelect.disabled = prefecture === '';
+
+      (locationCities[prefecture] || []).forEach(function (city) {
+        var option = document.createElement('option');
+        option.value = city;
+        option.textContent = city;
+        citySelect.appendChild(option);
+      });
+
+      updateDesiredLocation();
+    }
+
+    if (prefectureSelect && citySelect && locationNote && desiredLocation && matchingForm) {
+      prefectureSelect.addEventListener('change', updateCityOptions);
+      citySelect.addEventListener('change', updateDesiredLocation);
+      locationNote.addEventListener('input', updateDesiredLocation);
+      matchingForm.addEventListener('submit', updateDesiredLocation);
+      updateCityOptions();
+    }
+
     var weightSliders = document.querySelectorAll('.slider-row input[type="range"]');
     var totalLabel = document.getElementById('weight-total');
     var resetButton = document.getElementById('weight-reset');

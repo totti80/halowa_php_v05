@@ -73,12 +73,21 @@ function calculateMatchScore($job, $seeker, $weights) {
     }
 
     if ($seeker['desired_location'] !== '') {
-        if (includesKeyword($job['location'], $seeker['desired_location'])) {
+        $locationKeywords = splitKeywords($seeker['desired_location']);
+        $matchedLocationKeywords = [];
+
+        foreach ($locationKeywords as $keyword) {
+            if (includesKeyword($job['location'], $keyword)) {
+                $matchedLocationKeywords[] = $keyword;
+            }
+        }
+
+        if (count($matchedLocationKeywords) > 0) {
             $score += $weights['location'];
             $reasonPoints[] = $weights['location'];
-            $reasons[] = '希望勤務地と一致';
+            $reasons[] = '希望勤務地「' . implode('・', $matchedLocationKeywords) . '」と一致';
         } else {
-            $concerns[] = '希望勤務地と完全一致しない';
+            $concerns[] = '希望勤務地と一致しない';
         }
     }
 
