@@ -31,6 +31,7 @@ if (!$job) {
 
 $seeker = [
     'name' => trim($_POST['seeker_name'] ?? ''),
+    'desired_job_category' => trim($_POST['desired_job_category'] ?? ''),
     'desired_job' => trim($_POST['desired_job'] ?? ''),
     'desired_location' => trim($_POST['desired_location'] ?? ''),
     'employment_type' => trim($_POST['employment_type'] ?? ''),
@@ -71,7 +72,8 @@ $companyMessage = "{$job['company_name']} ご担当者様
 貴社の「{$job['job_title']}」求人に合う可能性のある人材を、匿名でご提案します。
 
 【匿名プロフィール】
-希望職種：{$seeker['desired_job']}
+希望職種カテゴリ：{$seeker['desired_job_category']}
+詳細キーワード：{$seeker['desired_job']}
 希望勤務地：{$seeker['desired_location']}
 スキル：{$seeker['skills']}
 希望雇用形態：{$seeker['employment_type']}
@@ -138,6 +140,7 @@ $companyMessage = "{$job['company_name']} ご担当者様
   <input type="hidden" name="concerns" value="<?= h($concerns) ?>">
 
   <input type="hidden" name="seeker_name" value="<?= h($seeker['name']) ?>">
+  <input type="hidden" name="desired_job_category" value="<?= h($seeker['desired_job_category']) ?>">
   <input type="hidden" name="desired_job" value="<?= h($seeker['desired_job']) ?>">
   <input type="hidden" name="desired_location" value="<?= h($seeker['desired_location']) ?>">
   <input type="hidden" name="employment_type" value="<?= h($seeker['employment_type']) ?>">

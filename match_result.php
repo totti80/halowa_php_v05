@@ -38,6 +38,14 @@ function calculateMatchScore($job, $seeker, $weights) {
     $desiredJobKeywords = splitKeywords($seeker['desired_job']);
     $skillKeywords = splitKeywords($seeker['skills']);
 
+    if ($seeker['desired_job_category'] !== '' &&
+        (includesKeyword($job['job_title'], $seeker['desired_job_category']) ||
+         includesKeyword($job['description'], $seeker['desired_job_category']))) {
+        $score += $weights['job_title'];
+        $reasonPoints[] = $weights['job_title'];
+        $reasons[] = '希望職種カテゴリ「' . $seeker['desired_job_category'] . '」が求人内容と一致';
+    }
+
     $jobTitleMatches = [];
     foreach ($desiredJobKeywords as $keyword) {
         if (includesKeyword($job['job_title'], $keyword)) {
@@ -48,7 +56,7 @@ function calculateMatchScore($job, $seeker, $weights) {
     if (count($jobTitleMatches) > 0) {
         $score += $weights['job_title'];
         $reasonPoints[] = $weights['job_title'];
-        $reasons[] = '希望職種「' . implode('・', $jobTitleMatches) . '」が職種名と一致';
+        $reasons[] = '詳細キーワード「' . implode('・', $jobTitleMatches) . '」が職種名と一致';
     }
 
     $descriptionMatches = [];
@@ -61,7 +69,7 @@ function calculateMatchScore($job, $seeker, $weights) {
     if (count($descriptionMatches) > 0) {
         $score += $weights['description'];
         $reasonPoints[] = $weights['description'];
-        $reasons[] = '希望職種のキーワードが仕事内容に含まれる';
+        $reasons[] = '詳細キーワード「' . implode('・', $descriptionMatches) . '」が仕事内容に含まれる';
     }
 
     if ($seeker['desired_location'] !== '') {
@@ -163,6 +171,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $seeker = [
     'name' => trim($_POST['seeker_name'] ?? ''),
+    'desired_job_category' => trim($_POST['desired_job_category'] ?? ''),
     'desired_job' => trim($_POST['desired_job'] ?? ''),
     'desired_location' => trim($_POST['desired_location'] ?? ''),
     'employment_type' => trim($_POST['employment_type'] ?? ''),
@@ -191,6 +200,7 @@ $weights = [
 ];
 
 $hasCondition =
+    $seeker['desired_job_category'] !== '' ||
     $seeker['desired_job'] !== '' ||
     $seeker['desired_location'] !== '' ||
     $seeker['employment_type'] !== '' ||
@@ -330,6 +340,7 @@ if (!$hasCondition) {
   <input type="hidden" name="concerns" value="<?= h(implode("\n", $match['concerns'])) ?>">
 
   <input type="hidden" name="seeker_name" value="<?= h($seeker['name']) ?>">
+  <input type="hidden" name="desired_job_category" value="<?= h($seeker['desired_job_category']) ?>">
   <input type="hidden" name="desired_job" value="<?= h($seeker['desired_job']) ?>">
   <input type="hidden" name="desired_location" value="<?= h($seeker['desired_location']) ?>">
   <input type="hidden" name="employment_type" value="<?= h($seeker['employment_type']) ?>">

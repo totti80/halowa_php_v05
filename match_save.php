@@ -23,6 +23,7 @@ if (!$job) {
 
 $seekerData = [
     'name' => trim($_POST['seeker_name'] ?? ''),
+    'desired_job_category' => trim($_POST['desired_job_category'] ?? ''),
     'desired_job' => trim($_POST['desired_job'] ?? ''),
     'desired_location' => trim($_POST['desired_location'] ?? ''),
     'employment_type' => trim($_POST['employment_type'] ?? ''),
@@ -31,6 +32,15 @@ $seekerData = [
     'holidays' => trim($_POST['holidays'] ?? ''),
     'memo' => trim($_POST['memo'] ?? ''),
 ];
+
+$desiredJobParts = [];
+if ($seekerData['desired_job_category'] !== '') {
+    $desiredJobParts[] = $seekerData['desired_job_category'];
+}
+if ($seekerData['desired_job'] !== '') {
+    $desiredJobParts[] = $seekerData['desired_job'];
+}
+$desiredJobForStorage = implode(' / ', $desiredJobParts);
 
 $score = (int)($_POST['score'] ?? 0);
 $reasons = trim($_POST['reasons'] ?? '');
@@ -67,7 +77,7 @@ try {
     $seekerStmt = $pdo->prepare($seekerSql);
     $seekerStmt->execute([
         'name' => $seekerData['name'],
-        'desired_job' => $seekerData['desired_job'],
+        'desired_job' => $desiredJobForStorage,
         'desired_location' => $seekerData['desired_location'],
         'employment_type' => $seekerData['employment_type'],
         'min_salary' => $seekerData['min_salary'] !== '' ? (int)$seekerData['min_salary'] : null,

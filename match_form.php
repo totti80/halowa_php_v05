@@ -54,8 +54,25 @@ $totalCount = $countStmt->fetch()['total'];
             </label>
 
             <label>
-              希望職種キーワード
-              <input type="text" name="desired_job" placeholder="例：設計">
+              希望職種カテゴリ
+              <select name="desired_job_category">
+                <option value="">指定なし</option>
+                <option value="機械設計">機械設計</option>
+                <option value="電気設計">電気設計</option>
+                <option value="CADオペレーター">CADオペレーター</option>
+                <option value="施工管理">施工管理</option>
+                <option value="製造">製造</option>
+                <option value="事務">事務</option>
+                <option value="営業">営業</option>
+                <option value="IT・Web">IT・Web</option>
+                <option value="介護">介護</option>
+                <option value="その他">その他</option>
+              </select>
+            </label>
+
+            <label>
+              詳細キーワード
+              <input type="text" name="desired_job" placeholder="例：AutoCAD, SolidWorks, 図面作成, 未経験可">
             </label>
 
             <label>
