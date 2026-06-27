@@ -15,7 +15,7 @@ $totalCount = $countStmt->fetch()['total'];
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>求職者条件入力 | ハロワマッチャー PHP版</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=<?= h(filemtime(__DIR__ . '/style.css')) ?>">
 </head>
 <body>
   <header class="app-header">
@@ -98,16 +98,19 @@ $totalCount = $countStmt->fetch()['total'];
           </div>
 
           <section class="weight-panel" aria-labelledby="weight-panel-title">
-            <h3 id="weight-panel-title">マッチング重視度</h3>
+            <div class="weight-panel-header">
+              <h3 id="weight-panel-title">マッチング重視度</h3>
+              <div class="weight-total">合計 <strong id="weight-total" aria-live="polite">100点</strong></div>
+            </div>
             <p>マッチングで重視したい項目の配点を調整してください。</p>
 
             <div class="weight-grid">
-              <label class="weight-item">職種名を重視<div class="slider-row"><input type="range" name="weight_job_title" min="0" max="50" value="30"><span aria-live="polite">30点</span></div></label>
-              <label class="weight-item">仕事内容を重視<div class="slider-row"><input type="range" name="weight_description" min="0" max="50" value="15"><span aria-live="polite">15点</span></div></label>
-              <label class="weight-item">勤務地を重視<div class="slider-row"><input type="range" name="weight_location" min="0" max="50" value="20"><span aria-live="polite">20点</span></div></label>
-              <label class="weight-item">雇用形態を重視<div class="slider-row"><input type="range" name="weight_employment_type" min="0" max="50" value="10"><span aria-live="polite">10点</span></div></label>
-              <label class="weight-item">スキルを重視<div class="slider-row"><input type="range" name="weight_skills" min="0" max="50" value="20"><span aria-live="polite">20点</span></div></label>
-              <label class="weight-item">休日を重視<div class="slider-row"><input type="range" name="weight_holidays" min="0" max="50" value="5"><span aria-live="polite">5点</span></div></label>
+              <label class="weight-item">職種名を重視<div class="slider-row"><div class="slider-control"><input type="range" name="weight_job_title" min="0" max="50" step="1" value="30"><div class="slider-scale" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span></div></div><span class="slider-value" aria-live="polite">30点</span></div></label>
+              <label class="weight-item">仕事内容を重視<div class="slider-row"><div class="slider-control"><input type="range" name="weight_description" min="0" max="50" step="1" value="15"><div class="slider-scale" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span></div></div><span class="slider-value" aria-live="polite">15点</span></div></label>
+              <label class="weight-item">勤務地を重視<div class="slider-row"><div class="slider-control"><input type="range" name="weight_location" min="0" max="50" step="1" value="20"><div class="slider-scale" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span></div></div><span class="slider-value" aria-live="polite">20点</span></div></label>
+              <label class="weight-item">雇用形態を重視<div class="slider-row"><div class="slider-control"><input type="range" name="weight_employment_type" min="0" max="50" step="1" value="10"><div class="slider-scale" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span></div></div><span class="slider-value" aria-live="polite">10点</span></div></label>
+              <label class="weight-item">スキルを重視<div class="slider-row"><div class="slider-control"><input type="range" name="weight_skills" min="0" max="50" step="1" value="20"><div class="slider-scale" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span></div></div><span class="slider-value" aria-live="polite">20点</span></div></label>
+              <label class="weight-item">休日を重視<div class="slider-row"><div class="slider-control"><input type="range" name="weight_holidays" min="0" max="50" step="1" value="5"><div class="slider-scale" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span></div></div><span class="slider-value" aria-live="polite">5点</span></div></label>
             </div>
           </section>
 
@@ -124,12 +127,25 @@ $totalCount = $countStmt->fetch()['total'];
     <div class="container">ハロワマッチャー PHP版 — 学習用マッチング支援アプリ</div>
   </footer>
   <script>
-    document.querySelectorAll('.slider-row input[type="range"]').forEach(function (slider) {
-      var valueLabel = slider.nextElementSibling;
+    var weightSliders = document.querySelectorAll('.slider-row input[type="range"]');
+    var totalLabel = document.getElementById('weight-total');
+
+    function updateWeightTotal() {
+      var total = Array.from(weightSliders).reduce(function (sum, slider) {
+        return sum + Number(slider.value);
+      }, 0);
+      totalLabel.textContent = total + '点';
+    }
+
+    weightSliders.forEach(function (slider) {
+      var valueLabel = slider.closest('.slider-row').querySelector('.slider-value');
       slider.addEventListener('input', function () {
         valueLabel.textContent = slider.value + '点';
+        updateWeightTotal();
       });
     });
+
+    updateWeightTotal();
   </script>
 </body>
 </html>
