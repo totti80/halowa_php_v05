@@ -100,7 +100,10 @@ $totalCount = $countStmt->fetch()['total'];
           <section class="weight-panel" aria-labelledby="weight-panel-title">
             <div class="weight-panel-header">
               <h3 id="weight-panel-title">マッチング重視度</h3>
-              <div class="weight-total">合計 <strong id="weight-total" aria-live="polite">100点</strong></div>
+              <div class="weight-panel-actions">
+                <button type="button" class="weight-reset" id="weight-reset">初期値に戻す</button>
+                <div class="weight-total">合計 <strong id="weight-total" aria-live="polite">100点</strong></div>
+              </div>
             </div>
             <p>マッチングで重視したい項目の配点を調整してください。</p>
 
@@ -129,6 +132,7 @@ $totalCount = $countStmt->fetch()['total'];
   <script>
     var weightSliders = document.querySelectorAll('.slider-row input[type="range"]');
     var totalLabel = document.getElementById('weight-total');
+    var resetButton = document.getElementById('weight-reset');
 
     function updateWeightTotal() {
       var total = Array.from(weightSliders).reduce(function (sum, slider) {
@@ -143,6 +147,14 @@ $totalCount = $countStmt->fetch()['total'];
         valueLabel.textContent = slider.value + '点';
         updateWeightTotal();
       });
+    });
+
+    resetButton.addEventListener('click', function () {
+      weightSliders.forEach(function (slider) {
+        slider.value = slider.defaultValue;
+        slider.closest('.slider-row').querySelector('.slider-value').textContent = slider.value + '点';
+      });
+      updateWeightTotal();
     });
 
     updateWeightTotal();

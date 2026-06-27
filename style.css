@@ -266,6 +266,27 @@ small {
   color: var(--navy);
 }
 
+.weight-panel-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.weight-reset {
+  padding: 5px 12px;
+  border: 1px solid #9bb8d1;
+  border-radius: 8px;
+  color: var(--blue);
+  background: #fff;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.weight-reset:hover {
+  background: var(--blue-light);
+}
+
 .weight-total {
   padding: 5px 12px;
   border-radius: 999px;
@@ -362,6 +383,11 @@ input[type="range"] {
 
   .weight-grid {
     grid-template-columns: 1fr;
+  }
+
+  .weight-panel-header {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
 
