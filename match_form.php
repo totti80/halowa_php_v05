@@ -71,13 +71,13 @@ $totalCount = $countStmt->fetch()['total'];
             </label>
 
             <label>
-              詳細キーワード
-              <input type="text" name="desired_job" placeholder="例：AutoCAD, SolidWorks, 図面作成, 未経験可">
+              希望勤務地キーワード
+              <input type="text" name="desired_location" placeholder="例：加古川市">
             </label>
 
             <label>
-              希望勤務地キーワード
-              <input type="text" name="desired_location" placeholder="例：加古川市">
+              詳細職種キーワード
+              <input type="text" name="desired_job" placeholder="例：AutoCAD, SolidWorks, 図面作成, 未経験可">
             </label>
 
             <label>
