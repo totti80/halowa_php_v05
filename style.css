@@ -245,6 +245,60 @@ small {
   color: var(--muted);
 }
 
+.weight-panel {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f7f9fa;
+}
+
+.weight-panel h3 {
+  margin: 0 0 6px;
+  color: var(--navy);
+}
+
+.weight-panel > p {
+  margin: 0 0 18px;
+  color: var(--muted);
+}
+
+.weight-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+}
+
+.weight-item {
+  min-width: 0;
+}
+
+.slider-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px;
+  gap: 12px;
+  align-items: center;
+}
+
+.slider-row span {
+  color: var(--blue);
+  font-weight: 800;
+  text-align: right;
+}
+
+input[type="range"] {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+
+.weight-panel + .action-row {
+  margin-top: 24px;
+}
+
 @media (max-width: 800px) {
   .form-grid {
     grid-template-columns: 1fr;
@@ -252,6 +306,10 @@ small {
 
   .full-width {
     grid-column: auto;
+  }
+
+  .weight-grid {
+    grid-template-columns: 1fr;
   }
 }
 

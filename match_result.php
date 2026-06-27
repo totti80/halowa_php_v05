@@ -29,9 +29,10 @@ function includesKeyword($target, $keyword) {
     return mb_strpos(normalizeText($target), normalizeText($keyword), 0, 'UTF-8') !== false;
 }
 
-function calculateMatchScore($job, $seeker) {
+function calculateMatchScore($job, $seeker, $weights) {
     $score = 0;
     $reasons = [];
+    $reasonPoints = [];
     $concerns = [];
 
     $desiredJobKeywords = splitKeywords($seeker['desired_job']);
@@ -45,7 +46,8 @@ function calculateMatchScore($job, $seeker) {
     }
 
     if (count($jobTitleMatches) > 0) {
-        $score += 30;
+        $score += $weights['job_title'];
+        $reasonPoints[] = $weights['job_title'];
         $reasons[] = '希望職種「' . implode('・', $jobTitleMatches) . '」が職種名と一致';
     }
 
@@ -57,13 +59,15 @@ function calculateMatchScore($job, $seeker) {
     }
 
     if (count($descriptionMatches) > 0) {
-        $score += 15;
+        $score += $weights['description'];
+        $reasonPoints[] = $weights['description'];
         $reasons[] = '希望職種のキーワードが仕事内容に含まれる';
     }
 
     if ($seeker['desired_location'] !== '') {
         if (includesKeyword($job['location'], $seeker['desired_location'])) {
-            $score += 20;
+            $score += $weights['location'];
+            $reasonPoints[] = $weights['location'];
             $reasons[] = '希望勤務地と一致';
         } else {
             $concerns[] = '希望勤務地と完全一致しない';
@@ -72,7 +76,8 @@ function calculateMatchScore($job, $seeker) {
 
     if ($seeker['employment_type'] !== '') {
         if (includesKeyword($job['employment_type'], $seeker['employment_type'])) {
-            $score += 10;
+            $score += $weights['employment_type'];
+            $reasonPoints[] = $weights['employment_type'];
             $reasons[] = '希望雇用形態と一致';
         } else {
             $concerns[] = '希望雇用形態と一致しない';
@@ -89,10 +94,11 @@ function calculateMatchScore($job, $seeker) {
     }
 
     if (count($skillKeywords) > 0) {
-        $skillScore = round((count($matchedSkills) / count($skillKeywords)) * 20);
+        $skillScore = (int)round((count($matchedSkills) / count($skillKeywords)) * $weights['skills']);
         $score += $skillScore;
 
         if (count($matchedSkills) > 0) {
+            $reasonPoints[] = $skillScore;
             $reasons[] = 'スキル「' . implode('・', $matchedSkills) . '」が一致';
         }
 
@@ -113,7 +119,8 @@ function calculateMatchScore($job, $seeker) {
         }
 
         if ($holidayMatched) {
-            $score += 5;
+            $score += $weights['holidays'];
+            $reasonPoints[] = $weights['holidays'];
             $reasons[] = '希望休日に近い';
         } else {
             $concerns[] = '希望休日と一致しない可能性あり';
@@ -128,6 +135,10 @@ function calculateMatchScore($job, $seeker) {
         if ($highestSalary > 0 && $highestSalary < (int)$seeker['min_salary']) {
             $concerns[] = '希望最低月給を下回る可能性あり';
         }
+    }
+
+    foreach ($reasons as $index => $reason) {
+        $reasons[$index] = $reason . '（+' . $reasonPoints[$index] . '点）';
     }
 
     return [
@@ -161,6 +172,24 @@ $seeker = [
     'memo' => trim($_POST['memo'] ?? ''),
 ];
 
+function getWeight($name, $default) {
+    $value = filter_input(INPUT_POST, $name, FILTER_VALIDATE_INT);
+    if ($value === false || $value === null) {
+        return $default;
+    }
+
+    return max(0, min(50, $value));
+}
+
+$weights = [
+    'job_title' => getWeight('weight_job_title', 30),
+    'description' => getWeight('weight_description', 15),
+    'location' => getWeight('weight_location', 20),
+    'employment_type' => getWeight('weight_employment_type', 10),
+    'skills' => getWeight('weight_skills', 20),
+    'holidays' => getWeight('weight_holidays', 5),
+];
+
 $hasCondition =
     $seeker['desired_job'] !== '' ||
     $seeker['desired_location'] !== '' ||
@@ -180,7 +209,7 @@ if (!$hasCondition) {
     $matches = [];
 
     foreach ($jobs as $job) {
-        $result = calculateMatchScore($job, $seeker);
+        $result = calculateMatchScore($job, $seeker, $weights);
 
         if ($result['score'] > 0) {
             $matches[] = [

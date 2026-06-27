@@ -97,6 +97,20 @@ $totalCount = $countStmt->fetch()['total'];
             </label>
           </div>
 
+          <section class="weight-panel" aria-labelledby="weight-panel-title">
+            <h3 id="weight-panel-title">マッチング重視度</h3>
+            <p>マッチングで重視したい項目の配点を調整してください。</p>
+
+            <div class="weight-grid">
+              <label class="weight-item">職種名を重視<div class="slider-row"><input type="range" name="weight_job_title" min="0" max="50" value="30"><span aria-live="polite">30点</span></div></label>
+              <label class="weight-item">仕事内容を重視<div class="slider-row"><input type="range" name="weight_description" min="0" max="50" value="15"><span aria-live="polite">15点</span></div></label>
+              <label class="weight-item">勤務地を重視<div class="slider-row"><input type="range" name="weight_location" min="0" max="50" value="20"><span aria-live="polite">20点</span></div></label>
+              <label class="weight-item">雇用形態を重視<div class="slider-row"><input type="range" name="weight_employment_type" min="0" max="50" value="10"><span aria-live="polite">10点</span></div></label>
+              <label class="weight-item">スキルを重視<div class="slider-row"><input type="range" name="weight_skills" min="0" max="50" value="20"><span aria-live="polite">20点</span></div></label>
+              <label class="weight-item">休日を重視<div class="slider-row"><input type="range" name="weight_holidays" min="0" max="50" value="5"><span aria-live="polite">5点</span></div></label>
+            </div>
+          </section>
+
           <div class="action-row">
             <button type="submit" class="button primary">マッチング開始</button>
             <a class="button secondary" href="index.php">トップへ戻る</a>
@@ -109,5 +123,13 @@ $totalCount = $countStmt->fetch()['total'];
   <footer>
     <div class="container">ハロワマッチャー PHP版 — 学習用マッチング支援アプリ</div>
   </footer>
+  <script>
+    document.querySelectorAll('.slider-row input[type="range"]').forEach(function (slider) {
+      var valueLabel = slider.nextElementSibling;
+      slider.addEventListener('input', function () {
+        valueLabel.textContent = slider.value + '点';
+      });
+    });
+  </script>
 </body>
 </html>

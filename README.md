@@ -36,7 +36,3 @@ https://ikeda-dev.sakura.ne.jp/kadai06_halowa_php/
 
 - XAMPP、phpMyAdmin、FileZilla、さくらサーバーなど、実務寄りの環境に触れられたことが大きな学びでした。
 - 特に「ローカルで動くものを本番サーバーに上げて動かす」経験ができたことが嬉しかったです。
-
-## DB接続設定について
-
-- このアプリは `db.php` にDB接続情報を記載して動作します。セキュリティのため、`db.php` はGitHubには含めていません。

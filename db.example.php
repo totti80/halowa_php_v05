@@ -1,8 +1,8 @@
 <?php
-$host = 'データベースホスト名';
-$dbname = 'データベース名';
-$user = 'データベースユーザー名';
-$password = 'データベースパスワード';
+$host = 'localhost';
+$dbname = 'halowa_matcher';
+$user = 'root';
+$password = '';
 
 try {
     $pdo = new PDO(
