@@ -84,12 +84,12 @@ $totalCount = $countStmt->fetch()['total'];
               </select>
             </label>
 
-            <label>
-              希望市区町村
-              <select id="desiredCity" name="desired_city" disabled>
-                <option value="">都道府県を選択してください</option>
-              </select>
-            </label>
+            <fieldset class="full-width location-city-fieldset">
+              <legend>希望市区町村（複数選択可）</legend>
+              <div id="desiredCities" class="city-check-grid">
+                <p class="city-select-guide">都道府県を選択してください</p>
+              </div>
+            </fieldset>
 
             <label>
               勤務地補足キーワード
@@ -206,40 +206,55 @@ $totalCount = $countStmt->fetch()['total'];
     };
 
     var prefectureSelect = document.getElementById('desiredPrefecture');
-    var citySelect = document.getElementById('desiredCity');
+    var cityContainer = document.getElementById('desiredCities');
     var locationNote = document.getElementById('locationNote');
     var desiredLocation = document.getElementById('desiredLocation');
     var matchingForm = document.querySelector('form[action="match_result.php"]');
 
     function updateDesiredLocation() {
-      desiredLocation.value = [prefectureSelect.value, citySelect.value, locationNote.value.trim()]
+      var selectedCities = Array.from(
+        cityContainer.querySelectorAll('input[name="desired_cities[]"]:checked')
+      ).map(function (checkbox) {
+        return checkbox.value;
+      });
+
+      desiredLocation.value = [prefectureSelect.value]
+        .concat(selectedCities, [locationNote.value.trim()])
         .filter(function (value) { return value !== ''; })
         .join(' ');
     }
 
     function updateCityOptions() {
       var prefecture = prefectureSelect.value;
-      citySelect.innerHTML = '';
+      cityContainer.innerHTML = '';
 
-      var initialOption = document.createElement('option');
-      initialOption.value = '';
-      initialOption.textContent = prefecture === '' ? '都道府県を選択してください' : '指定なし';
-      citySelect.appendChild(initialOption);
-      citySelect.disabled = prefecture === '';
+      if (prefecture === '') {
+        var guide = document.createElement('p');
+        guide.className = 'city-select-guide';
+        guide.textContent = '都道府県を選択してください';
+        cityContainer.appendChild(guide);
+      }
 
       (locationCities[prefecture] || []).forEach(function (city) {
-        var option = document.createElement('option');
-        option.value = city;
-        option.textContent = city;
-        citySelect.appendChild(option);
+        var label = document.createElement('label');
+        label.className = 'check-item';
+
+        var checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.name = 'desired_cities[]';
+        checkbox.value = city;
+
+        label.appendChild(checkbox);
+        label.appendChild(document.createTextNode(city));
+        cityContainer.appendChild(label);
       });
 
       updateDesiredLocation();
     }
 
-    if (prefectureSelect && citySelect && locationNote && desiredLocation && matchingForm) {
+    if (prefectureSelect && cityContainer && locationNote && desiredLocation && matchingForm) {
       prefectureSelect.addEventListener('change', updateCityOptions);
-      citySelect.addEventListener('change', updateDesiredLocation);
+      cityContainer.addEventListener('change', updateDesiredLocation);
       locationNote.addEventListener('input', updateDesiredLocation);
       matchingForm.addEventListener('submit', updateDesiredLocation);
       updateCityOptions();

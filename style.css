@@ -225,7 +225,20 @@ label {
   border: 0;
 }
 
+.location-city-fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
 .skill-fieldset legend {
+  padding: 0;
+  color: #31485c;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.location-city-fieldset legend {
   padding: 0;
   color: #31485c;
   font-size: 0.9rem;
@@ -237,6 +250,23 @@ label {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin-top: 8px;
+}
+
+.city-check-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.city-select-guide {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 12px;
+  border: 1px dashed #b8c5cf;
+  border-radius: 8px;
+  color: var(--muted);
+  background: #fafcfd;
 }
 
 .check-item {
@@ -432,6 +462,10 @@ input[type="range"] {
   }
 
   .skill-check-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .city-check-grid {
     grid-template-columns: 1fr;
   }
 
