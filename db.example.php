@@ -1,8 +1,12 @@
 <?php
+// db.example.php
+// このファイルはDB接続設定の見本です。
+// 実際に使うときは、このファイルを db.php にコピーして、各自のDB情報を入力してください。
+
 $host = 'localhost';
-$dbname = 'halowa_matcher';
-$user = 'root';
-$password = '';
+$dbname = 'your_database_name';
+$user = 'your_user_name';
+$password = 'your_password';
 
 try {
     $pdo = new PDO(
@@ -12,7 +16,7 @@ try {
     );
 
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+
 } catch (PDOException $e) {
     exit('DB接続エラー: ' . $e->getMessage());
 }
