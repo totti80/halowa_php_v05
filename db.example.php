@@ -1,12 +1,13 @@
 <?php
 // db.example.php
-// このファイルはDB接続設定の見本です。
-// 実際に使うときは、このファイルを db.php にコピーして、各自のDB情報を入力してください。
+// このファイルはDB接続設定の見本です（GitHubで共有してよいファイルです）。
+// 実際に使うときは db.php にコピーし、利用する環境のDB情報を入力してください。
+// db.php にはパスワードなどが入るため、Gitへコミットしないでください。
 
 $host = 'localhost';
 $dbname = 'your_database_name';
 $user = 'your_user_name';
-$password = 'your_password';
+$password = ''; // 見本には実際のパスワードを書きません。
 
 try {
     $pdo = new PDO(
@@ -15,6 +16,7 @@ try {
         $password
     );
 
+    // SQL実行時に問題があれば例外を発生させ、学習中でも原因を確認しやすくします。
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
 } catch (PDOException $e) {

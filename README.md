@@ -81,3 +81,54 @@ v0.3
 - 今回はCRUDの「更新・削除」を、単なる練習ではなく、ハロワマッチャーの実務機能として実装しました。
 - 特に、求人をいきなり消すのではなく、一度「対象外」にしてから必要に応じて完全削除する流れにしたことで、実際の業務アプリらしい設計を学べました。
 - ファイルが増えてきたため、今後はREADMEとは別に `reviselog.md` を作成し、変更履歴を管理していきたいです。
+
+## DB接続設定
+
+アプリ本体は、環境にかかわらず常に次のコードでDB設定を読み込みます。
+
+```php
+require_once 'db.php';
+```
+
+`db.php` は実際の接続先、ユーザー名、パスワードを保存するため、GitHubには登録しません。GitHubで共有する `db.example.php` には、実際のパスワードを書かないでください。
+
+### XAMPP開発環境
+
+1. `db.example.php` をコピーして `db.php` を作成します。
+2. `db.php` の `$host`、`$dbname`、`$user`、`$password` をXAMPPのMySQL設定に合わせます。
+3. アプリを開き、DBへ接続できることを確認します。
+
+PowerShellでコピーする場合:
+
+```powershell
+Copy-Item db.example.php db.php
+```
+
+### さくらサーバー
+
+1. `db.example.php` を手元でコピーして、さくらサーバー用の接続情報を設定します。
+2. サーバーへ配置するときのファイル名を `db.php` にします。
+3. 認証情報入りのファイルはGitHubを経由せず、安全な方法でサーバーへ転送します。
+
+環境別の控えとして `db.local.php` や `db.sakura.php` を使う場合も、これらはGit管理しません。旧命名の `db_local.php` や `db_sakura.php` も同様です。アプリが実際に読むファイル名は、どの環境でも `db.php` です。
+
+### GitHub提出時の確認
+
+- 提出する見本は `db.example.php` だけです。
+- `db.php`、`db.local.php`、`db.sakura.php`、`.env`、`uploads/`、CSVファイルは `.gitignore` で除外します。
+- `git status` で、認証情報やアップロードデータが追加対象に出ていないことを確認します。
+
+すでに `db.php` などをGit管理している場合、`.gitignore` へ追加しただけでは追跡は止まりません。次のコマンドでGitの管理対象からだけ外します。ローカルにある実ファイルは削除されません。
+
+```bash
+git rm --cached db.php
+git rm --cached db.local.php
+git rm --cached db.sakura.php
+# 旧命名のファイルがある場合
+git rm --cached db_local.php
+git rm --cached db_sakura.php
+```
+
+実際に存在し、Git管理されているファイルだけを実行してください。過去のコミットに本物のパスワードを保存したことがある場合は、追跡解除だけでなく、そのパスワードも変更してください。
+
+変更履歴は `CHANGELOG.md` に記録します。
