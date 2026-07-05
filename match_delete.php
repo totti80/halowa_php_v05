@@ -2,13 +2,8 @@
 date_default_timezone_set('Asia/Tokyo');
 require_once 'db.php';
 
-function redirectToSavedMatches($deleted = '') {
-    $location = 'saved_matches.php';
-    if ($deleted !== '') {
-        $location .= '?deleted=' . rawurlencode($deleted);
-    }
-
-    header('Location: ' . $location, true, 303);
+function redirectToSavedMatches() {
+    header('Location: saved_matches.php', true, 303);
     exit;
 }
 
@@ -24,14 +19,20 @@ if ($action === 'delete_one') {
         redirectToSavedMatches();
     }
 
-    $stmt = $pdo->prepare('DELETE FROM matches WHERE id = :id');
+    // 旧フォームから呼ばれた場合も、物理削除せず論理削除に統一します。
+    $stmt = $pdo->prepare('
+        UPDATE matches
+        SET is_deleted = 1, deleted_at = NOW()
+        WHERE id = :id AND is_deleted = 0
+    ');
     $stmt->execute(['id' => $matchId]);
-    redirectToSavedMatches('one');
+    redirectToSavedMatches();
 }
 
 if ($action === 'delete_all') {
-    $pdo->exec('DELETE FROM matches');
-    redirectToSavedMatches('all');
+    // 古い全件削除フォームにも安全な論理削除で対応します。
+    $pdo->exec('UPDATE matches SET is_deleted = 1, deleted_at = NOW() WHERE is_deleted = 0');
+    redirectToSavedMatches();
 }
 
 redirectToSavedMatches();
