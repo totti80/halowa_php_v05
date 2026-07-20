@@ -1,4 +1,8 @@
 <?php
+require_once 'auth.php';
+
+requireLogin();
+$userId = currentUserId();
 require_once 'db.php';
 
 // 論理削除は一覧画面のPOSTフォームからだけ受け付けます。
@@ -14,12 +18,21 @@ if ($matchId === false || $matchId === null || $matchId < 1) {
 }
 
 // レコード自体は削除せず、対象外フラグと日時を記録します。
-$stmt = $pdo->prepare('
-    UPDATE matches
-    SET is_deleted = 1, deleted_at = NOW()
-    WHERE id = :match_id AND is_deleted = 0
-');
-$stmt->execute(['match_id' => $matchId]);
+try {
+    $stmt = $pdo->prepare('
+        UPDATE matches
+        SET is_deleted = 1, deleted_at = NOW()
+        WHERE id = :match_id
+          AND user_id = :user_id
+          AND is_deleted = 0
+    ');
+    $stmt->execute([
+        'match_id' => $matchId,
+        'user_id' => $userId,
+    ]);
+} catch (PDOException $e) {
+    error_log('Match soft delete database error: ' . $e->getMessage());
+}
 
 header('Location: saved_matches.php');
 exit;

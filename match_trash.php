@@ -1,5 +1,9 @@
 <?php
 date_default_timezone_set('Asia/Tokyo');
+require_once 'auth.php';
+
+requireLogin();
+$userId = currentUserId();
 require_once 'db.php';
 
 // HTMLへ値を表示するときのエスケープ処理です。
@@ -8,24 +12,31 @@ function h($value) {
 }
 
 // 対象外フラグが付いた保存済み案件だけを取得します。
-$stmt = $pdo->query('
-    SELECT
-        matches.id,
-        seekers.name AS seeker_name,
-        jobs.job_title,
-        jobs.company_name,
-        matches.score,
-        matches.status,
-        matches.memo,
-        matches.deleted_at
-    FROM matches
-    INNER JOIN seekers ON matches.seeker_id = seekers.id
-    INNER JOIN jobs ON matches.job_id = jobs.id
-    WHERE matches.is_deleted = 1
-    ORDER BY matches.deleted_at DESC, matches.id DESC
-');
-$matches = $stmt->fetchAll();
-$totalCount = count($matches);
+try {
+    $stmt = $pdo->prepare('
+        SELECT
+            matches.id,
+            seekers.name AS seeker_name,
+            jobs.job_title,
+            jobs.company_name,
+            matches.score,
+            matches.status,
+            matches.memo,
+            matches.deleted_at
+        FROM matches
+        INNER JOIN seekers ON matches.seeker_id = seekers.id
+        INNER JOIN jobs ON matches.job_id = jobs.id
+        WHERE matches.user_id = :user_id
+          AND matches.is_deleted = 1
+        ORDER BY matches.deleted_at DESC, matches.id DESC
+    ');
+    $stmt->execute(['user_id' => $userId]);
+    $matches = $stmt->fetchAll();
+    $totalCount = count($matches);
+} catch (PDOException $e) {
+    error_log('Match trash database error: ' . $e->getMessage());
+    exit('対象外案件を取得できませんでした。時間をおいて再度お試しください。');
+}
 ?>
 <!DOCTYPE html>
 <html lang="ja">
