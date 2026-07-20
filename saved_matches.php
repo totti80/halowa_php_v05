@@ -1,5 +1,9 @@
 <?php
 date_default_timezone_set('Asia/Tokyo');
+require_once 'auth.php';
+
+requireLogin();
+$userId = currentUserId();
 require_once 'db.php';
 
 function h($value) {
@@ -22,16 +26,23 @@ $sql = '
     FROM matches
     INNER JOIN seekers ON matches.seeker_id = seekers.id
     INNER JOIN jobs ON matches.job_id = jobs.id
-    WHERE matches.is_deleted = 0
+    WHERE matches.user_id = :user_id AND matches.is_deleted = 0
     ORDER BY matches.id DESC
     LIMIT 100
 ';
 
-$stmt = $pdo->query($sql);
-$matches = $stmt->fetchAll();
+try {
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute(['user_id' => $userId]);
+    $matches = $stmt->fetchAll();
 
-$countStmt = $pdo->query('SELECT COUNT(*) AS total FROM matches WHERE is_deleted = 0');
-$totalCount = $countStmt->fetch()['total'];
+    $countStmt = $pdo->prepare('SELECT COUNT(*) AS total FROM matches WHERE user_id = :user_id AND is_deleted = 0');
+    $countStmt->execute(['user_id' => $userId]);
+    $totalCount = $countStmt->fetch()['total'];
+} catch (PDOException $e) {
+    error_log('Saved matches database error: ' . $e->getMessage());
+    exit('保存済み案件を取得できませんでした。時間をおいて再度お試しください。');
+}
 ?>
 <!DOCTYPE html>
 <html lang="ja">

@@ -1,5 +1,9 @@
 <?php
 date_default_timezone_set('Asia/Tokyo');
+require_once 'auth.php';
+
+requireLogin();
+$userId = currentUserId();
 require_once 'db.php';
 
 function h($value) {
@@ -49,9 +53,9 @@ $scoutMessage = trim($_POST['scout_message'] ?? '');
 $companyMessage = trim($_POST['company_message'] ?? '');
 $status = trim($_POST['status'] ?? '未提案');
 
-$pdo->beginTransaction();
-
 try {
+    $pdo->beginTransaction();
+
     $seekerSql = '
         INSERT INTO seekers (
             name,
@@ -90,6 +94,7 @@ try {
 
     $matchSql = '
         INSERT INTO matches (
+            user_id,
             seeker_id,
             job_id,
             score,
@@ -99,6 +104,7 @@ try {
             company_message,
             status
         ) VALUES (
+            :user_id,
             :seeker_id,
             :job_id,
             :score,
@@ -112,6 +118,7 @@ try {
 
     $matchStmt = $pdo->prepare($matchSql);
     $matchStmt->execute([
+        'user_id' => $userId,
         'seeker_id' => $seekerId,
         'job_id' => $jobId,
         'score' => $score,
@@ -125,8 +132,11 @@ try {
     $pdo->commit();
     $successMessage = 'マッチ案件を保存しました。';
 } catch (PDOException $e) {
-    $pdo->rollBack();
-    $errorMessage = '保存に失敗しました：' . $e->getMessage();
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    error_log('Match save database error: ' . $e->getMessage());
+    $errorMessage = '保存に失敗しました。時間をおいて再度お試しください。';
 }
 ?>
 <!DOCTYPE html>

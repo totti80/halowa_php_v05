@@ -1,5 +1,9 @@
 <?php
 date_default_timezone_set('Asia/Tokyo');
+require_once 'auth.php';
+
+requireLogin();
+$userId = currentUserId();
 require_once 'db.php';
 
 // HTMLに表示する文字を安全な形へ変換します。
@@ -15,25 +19,35 @@ if ($matchId === false || $matchId === null || $matchId < 1) {
 }
 
 // 編集対象と、画面に表示する求職者・求人情報をまとめて取得します。
-$stmt = $pdo->prepare('
-    SELECT
-        matches.id,
-        matches.status,
-        matches.memo,
-        matches.score,
-        seekers.name AS seeker_name,
-        jobs.job_title,
-        jobs.company_name
-    FROM matches
-    INNER JOIN seekers ON matches.seeker_id = seekers.id
-    INNER JOIN jobs ON matches.job_id = jobs.id
-    WHERE matches.id = :match_id AND matches.is_deleted = 0
-');
-$stmt->execute(['match_id' => $matchId]);
-$match = $stmt->fetch();
+try {
+    $stmt = $pdo->prepare('
+        SELECT
+            matches.id,
+            matches.status,
+            matches.memo,
+            matches.score,
+            seekers.name AS seeker_name,
+            jobs.job_title,
+            jobs.company_name
+        FROM matches
+        INNER JOIN seekers ON matches.seeker_id = seekers.id
+        INNER JOIN jobs ON matches.job_id = jobs.id
+        WHERE matches.id = :match_id
+          AND matches.user_id = :user_id
+          AND matches.is_deleted = 0
+    ');
+    $stmt->execute([
+        'match_id' => $matchId,
+        'user_id' => $userId,
+    ]);
+    $match = $stmt->fetch();
+} catch (PDOException $e) {
+    error_log('Match edit database error: ' . $e->getMessage());
+    exit('案件を取得できませんでした。時間をおいて再度お試しください。');
+}
 
 if (!$match) {
-    exit('編集する保存済み案件が見つかりませんでした。');
+    exit('案件が見つかりませんでした。');
 }
 ?>
 <!DOCTYPE html>
