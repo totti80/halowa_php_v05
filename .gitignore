@@ -1,8 +1,5 @@
 # DB接続情報・環境別設定
-db.php
-db_local.php
 db.local.php
-db_sakura.php
 db.sakura.php
 
 # 環境変数ファイル
@@ -16,3 +13,6 @@ uploads/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# バックアップ
+kadai06_halowa_php_backup/
