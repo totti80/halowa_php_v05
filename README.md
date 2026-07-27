@@ -79,6 +79,18 @@ CSVは`generated_test_csv`ディレクトリへ、日時とランダム文字列
 4. 職種・雇用形態・給与・休日・仕事内容が、元求人のカテゴリを保った一般表現になっていることを確認します。
 5. DBの`jobs`件数や内容が実行前後で変化していないことを確認します。
 
+### テスト用架空求職者の登録
+
+`halowa_php_test`の`seekers`テーブルへ、設計・技術職求人の分岐確認用となる架空求職者10件を登録できます。既存データの削除やスキーマ変更は行いません。
+
+XAMPP Shellで、ローカルDBのユーザー名を指定して実行します。パスワードはコマンドへ直接書かず、プロンプトで入力してください。
+
+```powershell
+& C:\xampp\mysql\bin\mysql.exe -u DBユーザー名 -p halowa_php_test --execute="source seed_test_seekers.sql"
+```
+
+phpMyAdminを使用する場合は、`halowa_php_test`を選択して「インポート」から`seed_test_seekers.sql`を実行します。末尾の確認用SELECTで`seeded_count`が10になっていることを確認してください。固定の架空名がすでに存在する場合は追加しないため、同じSQLを再実行しても通常は重複しません。
+
 ## ④アプリのログイン用IDまたはPassword（ある場合）
 
 - ログインが必要です。

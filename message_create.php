@@ -14,6 +14,32 @@ function shortenText($text, $maxLength = 100) {
     return $text;
 }
 
+function buildProfileSkills($desiredJob, $skills, $desiredLocation) {
+    $profileSkills = [];
+    $desiredJob = trim((string)$desiredJob);
+    if ($desiredJob !== '') {
+        $profileSkills[] = $desiredJob;
+    }
+
+    $locationForComparison = mb_strtolower(preg_replace('/\s+/u', '', (string)$desiredLocation), 'UTF-8');
+    $additionalSkills = preg_split('/[,、\r\n]+/u', (string)$skills) ?: [];
+    foreach ($additionalSkills as $skill) {
+        $skill = trim($skill);
+        if ($skill === '') {
+            continue;
+        }
+
+        $skillForComparison = mb_strtolower(preg_replace('/\s+/u', '', $skill), 'UTF-8');
+        if ($locationForComparison !== '' && str_contains($locationForComparison, $skillForComparison)) {
+            continue;
+        }
+
+        $profileSkills[] = $skill;
+    }
+
+    return implode(' / ', array_values(array_unique($profileSkills)));
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: match_form.php');
     exit;
@@ -44,6 +70,11 @@ $seeker = [
 $score = trim($_POST['score'] ?? '0');
 $reasons = trim($_POST['reasons'] ?? '');
 $concerns = trim($_POST['concerns'] ?? '');
+$profileSkills = buildProfileSkills(
+    $seeker['desired_job'],
+    $seeker['skills'],
+    $seeker['desired_location']
+);
 
 $name = $seeker['name'] !== '' ? $seeker['name'] : '求職者';
 
@@ -75,7 +106,7 @@ $companyMessage = "{$job['company_name']} ご担当者様
 希望職種カテゴリ：{$seeker['desired_job_category']}
 詳細キーワード：{$seeker['desired_job']}
 希望勤務地：{$seeker['desired_location']}
-スキル：{$seeker['skills']}
+スキル：" . ($profileSkills !== '' ? $profileSkills : '未入力') . "
 希望雇用形態：{$seeker['employment_type']}
 希望最低月給：" . ($seeker['min_salary'] !== '' ? number_format((int)$seeker['min_salary']) . "円" : "応相談") . "
 希望休日：{$seeker['holidays']}
