@@ -91,7 +91,7 @@ try {
                 <th>ステータス</th>
                 <th>メモ</th>
                 <th>保存日時</th>
-                <th>操作</th>
+                <th class="saved-actions-cell">操作</th>
               </tr>
             </thead>
             <tbody>
@@ -108,13 +108,16 @@ try {
                   <td><?= h($match['status']) ?></td>
                   <td><?= h($match['memo']) ?></td>
                   <td><?= h($match['created_at']) ?></td>
-                  <td>
-                    <a class="button secondary" href="match_edit.php?match_id=<?= h($match['id']) ?>">編集</a>
-                    <!-- 通常画面では削除せず、対象外フラグだけを更新します。 -->
-                    <form action="match_soft_delete.php" method="post" onsubmit="return confirm('この保存済み案件を対象外にしますか？');">
-                      <input type="hidden" name="match_id" value="<?= h($match['id']) ?>">
-                      <button type="submit" class="button danger">対象外にする</button>
-                    </form>
+                  <td class="saved-actions-cell">
+                    <div class="saved-actions">
+                      <a class="button primary" href="case_guide.php?match_id=<?= h($match['id']) ?>">案件ナビ</a>
+                      <a class="button secondary" href="match_edit.php?match_id=<?= h($match['id']) ?>">編集</a>
+                      <!-- 通常画面では削除せず、対象外フラグだけを更新します。 -->
+                      <form action="match_soft_delete.php" method="post" onsubmit="return confirm('この保存済み案件を対象外にしますか？');">
+                        <input type="hidden" name="match_id" value="<?= h($match['id']) ?>">
+                        <button type="submit" class="button danger">対象外にする</button>
+                      </form>
+                    </div>
                   </td>
                 </tr>
               <?php endforeach; ?>

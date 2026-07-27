@@ -698,3 +698,121 @@ input[type="range"] {
 .save-row label {
   min-width: 230px;
 }
+
+.saved-actions-cell {
+  min-width: 210px;
+}
+
+.saved-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.case-guide {
+  display: grid;
+  gap: 20px;
+}
+
+.case-score {
+  flex: 0 0 auto;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.summary-grid .detail-box > p {
+  margin-top: 0;
+}
+
+.case-data-list {
+  display: grid;
+  grid-template-columns: 8.5em minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 0;
+}
+
+.case-data-list dt {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.case-data-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.judgement-card {
+  border-left: 6px solid var(--blue);
+}
+
+.judgement-label {
+  margin: 0;
+  color: var(--blue);
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.guide-note {
+  margin-bottom: 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  color: var(--muted);
+  background: #f6f8fa;
+}
+
+.guide-list {
+  margin: 0;
+  padding-left: 1.4em;
+}
+
+.guide-list li + li {
+  margin-top: 8px;
+}
+
+.concern-card {
+  border-left: 6px solid #e19b43;
+}
+
+.next-action-card {
+  border-left: 6px solid var(--green);
+  background: #f2fbf8;
+}
+
+.next-action-card p {
+  margin-bottom: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.message-draft {
+  min-height: 100px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f8fafb;
+  overflow-wrap: anywhere;
+}
+
+.case-form-field,
+.case-form-actions {
+  margin-top: 16px;
+}
+
+@media (max-width: 800px) {
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .case-data-list {
+    grid-template-columns: 1fr;
+  }
+
+  .case-data-list dd + dt {
+    margin-top: 6px;
+  }
+}

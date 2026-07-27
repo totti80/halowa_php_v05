@@ -2,13 +2,14 @@
 
 $hostName = $_SERVER['HTTP_HOST'] ?? '';
 
-$isLocal = in_array($hostName, [
-    'localhost',
-    '127.0.0.1',
-], true);
+$isLocal = PHP_SAPI === 'cli'
+    || in_array($hostName, [
+        'localhost',
+        '127.0.0.1',
+    ], true);
 
 $configFile = $isLocal
-    ? __DIR__ . '/db.local.php'
+    ? __DIR__ . '/db.local.test.php'
     : __DIR__ . '/db.sakura.php';
 
 if (!file_exists($configFile)) {

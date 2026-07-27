@@ -1,6 +1,7 @@
 # DB接続情報・環境別設定
 db.local.php
 db.sakura.php
+generated_test_csv/
 
 # 環境変数ファイル
 .env
