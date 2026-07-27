@@ -6,6 +6,7 @@ if (currentUserId() !== null) {
 }
 
 $hasLoginError = isset($_GET['error']);
+$registrationCompleted = isset($_GET['registered']);
 ?>
 <!DOCTYPE html>
 <html lang="ja">
@@ -32,6 +33,10 @@ $hasLoginError = isset($_GET['error']);
         <p class="message error">メールアドレスまたはパスワードが正しくありません。</p>
       <?php endif; ?>
 
+      <?php if ($registrationCompleted): ?>
+        <p class="message" role="status">登録が完了しました。ログインしてください。</p>
+      <?php endif; ?>
+
       <form action="login_process.php" method="post">
         <div class="form-grid">
           <label class="full-width">
@@ -49,6 +54,8 @@ $hasLoginError = isset($_GET['error']);
           <button type="submit" class="button primary">ログイン</button>
         </p>
       </form>
+
+      <p class="auth-link">アカウントをお持ちでない方：<a href="register.php">新規登録</a></p>
     </section>
   </main>
 

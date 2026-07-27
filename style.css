@@ -699,6 +699,30 @@ input[type="range"] {
   min-width: 230px;
 }
 
+.auth-card {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.auth-actions {
+  margin-top: 24px;
+}
+
+.auth-link {
+  margin: 20px 0 0;
+  text-align: center;
+}
+
+.auth-link a {
+  color: var(--blue);
+  font-weight: 700;
+}
+
+.error-list {
+  margin: 0;
+  padding-left: 1.4em;
+}
+
 .saved-actions-cell {
   min-width: 210px;
 }
