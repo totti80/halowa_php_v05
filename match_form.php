@@ -1,13 +1,87 @@
 <?php
 date_default_timezone_set('Asia/Tokyo');
-require_once 'db.php';
-
-function h($value) {
-    return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
-}
+require_once __DIR__ . '/auth.php';
+requireLogin();
+require_once __DIR__ . '/db.php';
 
 $countStmt = $pdo->query('SELECT COUNT(*) AS total FROM jobs');
 $totalCount = $countStmt->fetch()['total'];
+
+$jobCategories = ['機械設計', '電気設計', 'CADオペレーター', '施工管理', '製造', '事務', '営業', 'IT・Web', '介護', 'その他'];
+$prefectures = ['滋賀県', '京都府', '大阪府', '兵庫県', '奈良県', '和歌山県', '三重県'];
+$employmentTypes = ['正社員', '契約社員', 'パート', 'アルバイト', '派遣'];
+$skillOptions = ['AutoCAD', 'SolidWorks', 'Inventor', 'CATIA', 'Jw_cad', 'T-fas', 'Excel', 'Word', 'PowerPoint', '図面作成', '機械設計', '電気設計', '配管設計', 'プラント設計', '施工管理', '積算', '品質管理', '普通自動車免許', '未経験可'];
+$seekers = [];
+$selectedSeeker = null;
+$seekerError = '';
+$selectedSeekerId = null;
+
+try {
+    $seekerListStmt = $pdo->query('SELECT id, name, desired_job, desired_location FROM seekers ORDER BY id ASC');
+    $seekers = $seekerListStmt->fetchAll();
+} catch (PDOException $e) {
+    error_log('Seeker list database error: ' . $e->getMessage());
+    $seekerError = '求職者情報を読み込めませんでした。時間をおいてもう一度お試しください。';
+}
+
+if (array_key_exists('seeker_id', $_GET)) {
+    $selectedSeekerId = filter_var($_GET['seeker_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+    if ($selectedSeekerId === false) {
+        $selectedSeekerId = null;
+        $seekerError = '選択した求職者情報を確認できませんでした。';
+    } else {
+        try {
+            $selectedStmt = $pdo->prepare('SELECT id, name, desired_job, desired_location, employment_type, min_salary, skills, holidays, memo FROM seekers WHERE id = :id LIMIT 1');
+            $selectedStmt->execute(['id' => $selectedSeekerId]);
+            $selectedSeeker = $selectedStmt->fetch();
+            if (!$selectedSeeker) {
+                $selectedSeekerId = null;
+                $seekerError = '選択した求職者情報を確認できませんでした。';
+            }
+        } catch (PDOException $e) {
+            error_log('Selected seeker database error: ' . $e->getMessage());
+            $selectedSeekerId = null;
+            $seekerError = '選択した求職者情報を確認できませんでした。';
+        }
+    }
+}
+
+$formValues = ['seeker_name' => '', 'desired_job_category' => '', 'desired_prefecture' => '', 'location_note' => '', 'desired_job' => '', 'employment_type' => '', 'min_salary' => '', 'holidays' => '', 'skills' => '', 'memo' => ''];
+$selectedSkills = [];
+
+if ($selectedSeeker) {
+    $desiredJob = trim((string)$selectedSeeker['desired_job']);
+    $desiredLocation = trim((string)$selectedSeeker['desired_location']);
+    $employmentType = trim((string)$selectedSeeker['employment_type']);
+    $skills = trim((string)$selectedSeeker['skills']);
+    $formValues['seeker_name'] = (string)$selectedSeeker['name'];
+    if (in_array($desiredJob, $jobCategories, true)) {
+        $formValues['desired_job_category'] = $desiredJob;
+    } else {
+        $formValues['desired_job'] = $desiredJob;
+    }
+    if (in_array($desiredLocation, $prefectures, true)) {
+        $formValues['desired_prefecture'] = $desiredLocation;
+    } else {
+        $formValues['location_note'] = $desiredLocation;
+    }
+    if (in_array($employmentType, $employmentTypes, true)) {
+        $formValues['employment_type'] = $employmentType;
+    }
+    $formValues['min_salary'] = (string)$selectedSeeker['min_salary'];
+    $formValues['holidays'] = (string)$selectedSeeker['holidays'];
+    $formValues['skills'] = $skills;
+    $formValues['memo'] = (string)$selectedSeeker['memo'];
+    if ($employmentType !== '' && $formValues['employment_type'] === '') {
+        $formValues['memo'] = trim($formValues['memo'] . "\n希望雇用形態：" . $employmentType);
+    }
+    foreach ($skillOptions as $skillOption) {
+        if ($skills !== '' && stripos($skills, $skillOption) !== false) {
+            $selectedSkills[] = $skillOption;
+        }
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="ja">
@@ -36,6 +110,30 @@ $totalCount = $countStmt->fetch()['total'];
         <span class="count-badge"><?= h($totalCount) ?>件</span>
       </div>
 
+      <section class="seeker-selector" aria-labelledby="seeker-selector-title">
+        <h3 id="seeker-selector-title">登録済み求職者を選択</h3>
+        <form action="match_form.php" method="get" class="seeker-selector-form">
+          <label>求職者
+            <select name="seeker_id">
+              <option value="">選択してください</option>
+              <?php foreach ($seekers as $seeker): ?>
+                <option value="<?= h($seeker['id']) ?>" <?= (int)$selectedSeekerId === (int)$seeker['id'] ? 'selected' : '' ?>><?= h($seeker['name'] . '｜' . $seeker['desired_job'] . '｜' . $seeker['desired_location']) ?></option>
+              <?php endforeach; ?>
+            </select>
+          </label>
+          <div class="seeker-selector-actions">
+            <button type="submit" class="button primary">選択した条件を反映</button>
+            <a class="button secondary" href="match_form.php">新規入力に戻す</a>
+          </div>
+        </form>
+      </section>
+
+      <?php if ($seekerError !== ''): ?>
+        <p class="message error" role="alert"><?= h($seekerError) ?></p>
+      <?php elseif ($selectedSeeker): ?>
+        <p class="message" role="status">選択した求職者の条件を反映しました。必要に応じて修正してください。</p>
+      <?php endif; ?>
+
       <?php if ((int)$totalCount === 0): ?>
         <div class="empty-state">
           まだ求人データがありません。先にCSVを取り込んでください。
@@ -50,23 +148,16 @@ $totalCount = $countStmt->fetch()['total'];
           <div class="form-grid">
             <label>
               求職者名
-              <input type="text" name="seeker_name" placeholder="例：山田 太郎">
+              <input type="text" name="seeker_name" value="<?= h($formValues['seeker_name']) ?>" placeholder="例：山田 太郎">
             </label>
 
             <label>
               希望職種カテゴリ
               <select name="desired_job_category">
                 <option value="">指定なし</option>
-                <option value="機械設計">機械設計</option>
-                <option value="電気設計">電気設計</option>
-                <option value="CADオペレーター">CADオペレーター</option>
-                <option value="施工管理">施工管理</option>
-                <option value="製造">製造</option>
-                <option value="事務">事務</option>
-                <option value="営業">営業</option>
-                <option value="IT・Web">IT・Web</option>
-                <option value="介護">介護</option>
-                <option value="その他">その他</option>
+                <?php foreach ($jobCategories as $jobCategory): ?>
+                  <option value="<?= h($jobCategory) ?>" <?= $formValues['desired_job_category'] === $jobCategory ? 'selected' : '' ?>><?= h($jobCategory) ?></option>
+                <?php endforeach; ?>
               </select>
             </label>
 
@@ -74,13 +165,9 @@ $totalCount = $countStmt->fetch()['total'];
               希望都道府県
               <select id="desiredPrefecture" name="desired_prefecture">
                 <option value="">指定なし</option>
-                <option value="滋賀県">滋賀県</option>
-                <option value="京都府">京都府</option>
-                <option value="大阪府">大阪府</option>
-                <option value="兵庫県">兵庫県</option>
-                <option value="奈良県">奈良県</option>
-                <option value="和歌山県">和歌山県</option>
-                <option value="三重県">三重県</option>
+                <?php foreach ($prefectures as $prefecture): ?>
+                  <option value="<?= h($prefecture) ?>" <?= $formValues['desired_prefecture'] === $prefecture ? 'selected' : '' ?>><?= h($prefecture) ?></option>
+                <?php endforeach; ?>
               </select>
             </label>
 
@@ -93,72 +180,54 @@ $totalCount = $countStmt->fetch()['total'];
 
             <label>
               勤務地補足キーワード
-              <input type="text" id="locationNote" name="location_note" placeholder="例：転勤なし、駅近、車通勤可、播磨地域">
+              <input type="text" id="locationNote" name="location_note" value="<?= h($formValues['location_note']) ?>" placeholder="例：転勤なし、駅近、車通勤可、播磨地域">
             </label>
 
             <input type="hidden" id="desiredLocation" name="desired_location" value="">
 
             <label>
               詳細職種キーワード
-              <input type="text" name="desired_job" placeholder="例：AutoCAD, SolidWorks, 図面作成, 未経験可">
+              <input type="text" name="desired_job" value="<?= h($formValues['desired_job']) ?>" placeholder="例：AutoCAD, SolidWorks, 図面作成, 未経験可">
             </label>
 
             <label>
               希望雇用形態
               <select name="employment_type">
                 <option value="">指定なし</option>
-                <option value="正社員">正社員</option>
-                <option value="契約社員">契約社員</option>
-                <option value="パート">パート</option>
-                <option value="アルバイト">アルバイト</option>
-                <option value="派遣">派遣</option>
+                <?php foreach ($employmentTypes as $type): ?>
+                  <option value="<?= h($type) ?>" <?= $formValues['employment_type'] === $type ? 'selected' : '' ?>><?= h($type) ?></option>
+                <?php endforeach; ?>
               </select>
             </label>
 
             <label>
               希望最低月給
-              <input type="number" name="min_salary" min="0" step="1000" placeholder="例：250000">
+              <input type="number" name="min_salary" value="<?= h($formValues['min_salary']) ?>" min="0" step="1000" placeholder="例：250000">
             </label>
 
             <label>
               希望休日
-              <input type="text" name="holidays" placeholder="例：土日祝">
+              <input type="text" name="holidays" value="<?= h($formValues['holidays']) ?>" placeholder="例：土日祝">
             </label>
 
             <fieldset class="full-width skill-fieldset">
               <legend>よく使うスキル</legend>
               <div class="skill-check-grid">
-                <label class="check-item"><input type="checkbox" name="skill_options[]" value="AutoCAD">AutoCAD</label>
-                <label class="check-item"><input type="checkbox" name="skill_options[]" value="SolidWorks">SolidWorks</label>
-                <label class="check-item"><input type="checkbox" name="skill_options[]" value="Inventor">Inventor</label>
-                <label class="check-item"><input type="checkbox" name="skill_options[]" value="CATIA">CATIA</label>
-                <label class="check-item"><input type="checkbox" name="skill_options[]" value="Jw_cad">Jw_cad</label>
-                <label class="check-item"><input type="checkbox" name="skill_options[]" value="T-fas">T-fas</label>
-                <label class="check-item"><input type="checkbox" name="skill_options[]" value="Excel">Excel</label>
-                <label class="check-item"><input type="checkbox" name="skill_options[]" value="Word">Word</label>
-                <label class="check-item"><input type="checkbox" name="skill_options[]" value="PowerPoint">PowerPoint</label>
-                <label class="check-item"><input type="checkbox" name="skill_options[]" value="図面作成">図面作成</label>
-                <label class="check-item"><input type="checkbox" name="skill_options[]" value="機械設計">機械設計</label>
-                <label class="check-item"><input type="checkbox" name="skill_options[]" value="電気設計">電気設計</label>
-                <label class="check-item"><input type="checkbox" name="skill_options[]" value="配管設計">配管設計</label>
-                <label class="check-item"><input type="checkbox" name="skill_options[]" value="プラント設計">プラント設計</label>
-                <label class="check-item"><input type="checkbox" name="skill_options[]" value="施工管理">施工管理</label>
-                <label class="check-item"><input type="checkbox" name="skill_options[]" value="積算">積算</label>
-                <label class="check-item"><input type="checkbox" name="skill_options[]" value="品質管理">品質管理</label>
-                <label class="check-item"><input type="checkbox" name="skill_options[]" value="普通自動車免許">普通自動車免許</label>
-                <label class="check-item"><input type="checkbox" name="skill_options[]" value="未経験可">未経験可</label>
+                <?php foreach ($skillOptions as $skillOption): ?>
+                  <label class="check-item"><input type="checkbox" name="skill_options[]" value="<?= h($skillOption) ?>" <?= in_array($skillOption, $selectedSkills, true) ? 'checked' : '' ?>><?= h($skillOption) ?></label>
+                <?php endforeach; ?>
               </div>
             </fieldset>
 
             <label class="full-width">
               その他スキル・補足キーワード
-              <input type="text" name="skills" placeholder="例：iCAD, Rebro, ラダー図, 現場調整, 客先打合せ">
+              <input type="text" name="skills" value="<?= h($formValues['skills']) ?>" placeholder="例：iCAD, Rebro, ラダー図, 現場調整, 客先打合せ">
               <small>複数ある場合はカンマ区切りで入力</small>
             </label>
 
             <label class="full-width">
               メモ
-              <textarea name="memo" rows="3" placeholder="本人の希望や補足情報"></textarea>
+              <textarea name="memo" rows="3" placeholder="本人の希望や補足情報"><?= h($formValues['memo']) ?></textarea>
             </label>
           </div>
 
