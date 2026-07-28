@@ -6,7 +6,7 @@
 -- FROM halowa_php_test.seekers
 -- WHERE name LIKE '架空技術求職者__';
 
-USE halowa_php_test;
+-- USE halowa_php_test;
 
 START TRANSACTION;
 
